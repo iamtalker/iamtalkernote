@@ -65,6 +65,38 @@ app.step_note(1)
 app.root.update()
 check("forward: the second random note", app.cur["path"] == seq[1])
 check("← → buttons exist", hasattr(app, "prev_btn") and hasattr(app, "next_btn"))
+# 노트북을 골라 두면 그 노트북과 하위 노트북에서만 고른다
+for rel in ("업무/갑.md", "업무/하위/을.md", "업무함/병.md"):   # '업무함'은 이름이 '업무'로 시작하지만 다른 노트북
+    os.makedirs(os.path.dirname(os.path.join(vault, rel)), exist_ok=True)
+    with open(os.path.join(vault, rel), "w", encoding="utf-8") as f:
+        f.write("본문")
+os.makedirs(os.path.join(vault, "빈곳"))
+app.nb = "업무"
+app.reload_notes()
+app.root.update()
+seen = set()
+for _ in range(20):
+    app.open_random_note()
+    app.root.update()
+    seen.add(app.cur["title"])
+check("notebook: only the notebook and its sub-notebooks", seen == {"갑", "을"})
+check("notebook: the selection stays", app.nb == "업무")
+app.nb = "빈곳"
+app.close_note()
+app.reload_notes()
+app.root.update()
+app.open_random_note()
+app.root.update()
+check("empty notebook: nothing opens", app.cur is None and app.nb == "빈곳")
+app.nb = notes.ALL
+app.reload_notes()
+app.root.update()
+seen = set()
+for _ in range(10):
+    app.open_random_note()
+    app.root.update()
+    seen.add(app.cur["nb"])
+check("all notes: picks from everything", "" in seen and app.nb == notes.ALL)
 app.root.destroy()
 print("FAILS:", fails)
 sys.exit(1 if fails else 0)

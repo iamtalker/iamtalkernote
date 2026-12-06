@@ -297,15 +297,20 @@ class SearchBoxMixin:
             self.ph.place(x=10, rely=0.5, anchor="w")
 
     def open_random_note(self):
-        """랜덤 단추: 모든 노트 가운데 하나를 무작위로 골라 연다. 목록을 '모든 파일'로 넓히고 검색·태그·고급 조건을 풀어서
-        그 노트가 목록에서 선택된 채로 보이게 한다(노트가 없으면 아무것도 하지 않는다)."""
+        """랜덤 단추: 노트북을 골라 두었으면 그 노트북과 하위 노트북에서, 아니면 모든 노트에서 하나를 무작위로 골라 연다.
+        검색·태그·고급 조건을 풀어서 그 노트가 목록에서 선택된 채로 보이게 한다(노트가 없으면 아무것도 하지 않는다).
+        저장 폴더 최상위는 그 아래가 곧 전부라서 '모든 파일'과 같이 다룬다."""
         import random
-        notes = [n for n in self.all_notes if not n.get("trash")]
+        scoped = self.nb not in (ALL, "", FAVS, QUICK, CAL, TRASH) and not self.nb.startswith("@")
+        notes = [n for n in self.all_notes if not n.get("trash") and (not scoped or self.in_nb(n))]
         if not notes:
+            if scoped:
+                self.status.config(text=tr("이 노트북에는 노트가 없습니다"))
             return
         n = random.choice(notes)
         self.flush()
-        self.nb = ALL
+        if not scoped:
+            self.nb = ALL
         self.tag = None
         self.tag_none = False
         self.adv_conditions = []
