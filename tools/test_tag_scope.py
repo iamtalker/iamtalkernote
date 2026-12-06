@@ -48,7 +48,7 @@ app = notes.App.__new__(notes.App)
 app.show = {"tags": True}
 app.notes = [{"tags": {"local"}}, {"tags": set()}]
 app.all_notes = [{"tags": {"alpha"}}, {"tags": set()}]
-app.docs = SimpleNamespace(tag_counts=lambda: {"doc-tag": 2}, untagged_count=lambda: 3)
+app.docs = SimpleNamespace(tag_counts=lambda: {"doc-tag": 2}, untagged_count=lambda: 3, folder_tags=lambda: {}, content_search=False)
 app.tag_global = False
 app.tag = None
 app.tag_none = False
@@ -101,7 +101,7 @@ print(("  ✔ " if checks[-1] else "  ✘ ") + "태그 없는 항목만 검색 �
 
 # 정렬을 바꿔도 태그 없음·현재 태그 필터와 가져온 문서 합산이 유지된다.
 app.all_notes = [{"tags": {"다라", "beta"}}, {"tags": {"가나", "beta"}}]
-app.docs = SimpleNamespace(tag_counts=lambda: {"Alpha": 9}, untagged_count=lambda: 0)
+app.docs = SimpleNamespace(tag_counts=lambda: {"Alpha": 9}, untagged_count=lambda: 0, folder_tags=lambda: {})
 app.tag_sort_btn = Button()
 app.tag_none = False
 app.tag = "beta"

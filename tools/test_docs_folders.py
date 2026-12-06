@@ -67,7 +67,8 @@ check("맨 위 폴더에는 그 폴더 바로 아래 파일만 보인다", title
 root_key = "@doc:" + fid
 check("가져온 폴더의 하위 폴더가 노트북 트리에 표시된다",
       set(tree_children(root_key)) == {root_key + "/A 소설", root_key + "/B 소설"})
-check("선택 중인 가져온 폴더 아래에 중복 폴더 목록을 표시하지 않는다", not a.folder_box.winfo_manager())
+shown = " ".join(str(w.cget("text")) for row in a.folder_box.winfo_children() for w in (row, *row.winfo_children()) if "text" in w.keys())
+check("노트 목록 맨 위에 그 아래의 하위 폴더가 보인다", bool(a.folder_box.winfo_manager()) and "A 소설" in shown and "B 소설" in shown)
 
 a.go_nb(root_key + "/A 소설")
 pump(20)

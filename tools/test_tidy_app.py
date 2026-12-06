@@ -60,7 +60,7 @@ check("메뉴줄에 '글 정리'가 편집 다음에 있다", tops[:3] == ["파�
 td = mb.nametowidget(mb.entrycget(casc[2], "menu"))
 items = [i for i in range(td.index("end") + 1) if td.type(i) == "command"]
 labels = [td.entrycget(i, "label") for i in items]
-check("글 정리 메뉴 항목 12개", len(labels) == 12 and "줄 앞 공백 지우기" in labels and "여러 빈 줄을 하나로" in labels)
+check("글 정리 메뉴 항목 14개", len(labels) == 14 and {"줄 앞 공백 지우기", "여러 빈 줄을 하나로", "문장마다 빈 줄 넣기"} <= set(labels))
 
 td.invoke(items[labels.index("줄 앞 공백 지우기")])
 pump(10)

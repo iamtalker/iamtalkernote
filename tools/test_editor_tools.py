@@ -56,7 +56,7 @@ a.set_mode("edit")
 pump(10)
 labels = [w.label.cget("text") for w in walk(a.edit_tools) if w.__class__.__name__ == "Btn"]
 check("원문만 보기에서도 툴바가 있다(되돌리기·다시 실행 + 서식 + 그림 첨부)",
-      {"↶", "↷", "B", "I", "🖼", "🔗", "•", "☐"} <= set(labels))
+      {"↶", "↷", "B", "I", "🖼", "🔗", "•", "☑"} <= set(labels))
 check("원문만: 툴바가 편집 칸 위에 보인다", a.edit_tools.winfo_ismapped() and a.edit_tools.winfo_y() < a.text.winfo_rooty() - a.edit_frame.winfo_rooty())
 check("태그 표시가 제목 아래 편집 영역 위쪽에 있다",
       a.tagbtn.master is a.tag_row and a.tag_row.winfo_y() < a.body.winfo_y())

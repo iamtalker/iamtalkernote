@@ -169,8 +169,7 @@ v0.6.87 까지 조사만 하고 손대지 않았거나, 고쳤지만 실제 환�
 **하지 않은 개선**
 
 - **빈 스크랩 일괄 받기**: 지금은 10개씩 브라우저 탭으로 열어 손으로 스크랩합니다. 자동으로 받으려면 클리퍼 확장(`core.js`·`background.js`)과 `clipserver.py`를 고쳐야 해서 하지 않기로 했습니다. 서비스가 끝났거나 로그인이 필요한 출처(`blog.daum.net`, `twitter.com` 등)는 다시 받아도 채워지지 않을 수 있습니다. 없어진 글은 주소 확인으로 휴지통에 보내지만, 로그인이 필요해 보이는 글은 지우지 않고 목록에 남깁니다. 웹 아카이브에서 받아 오는 기능은 하지 않기로 했습니다.
-- **시험을 한 번에 돌리는 실행기와 자동 검사(CI)가 없습니다.** `tools/test_*.py`를 하나씩 돌려야 합니다.
-- **낡은 시험 3개**: `test_search_history.py`(가짜 객체에 `ac_gap` 없음), `test_tag_scope.py`(가짜 객체에 `content_search` 없음), `test_sync_engine.py`(syncthing.exe 경로 인자가 있어야 돎). `test_refresh_all.py`는 다른 창과 함께 돌리면 포커스 때문에 가끔 실패합니다.
+- **자동 검사(CI)가 없습니다.** 전체 시험은 `tools/release.py` 가 한 번에 돌립니다. `test_sync_engine.py`(syncthing.exe 경로 인자 필요)와 `test_webview.py`(창이 가려지면 실패)는 거기서 건너뜁니다.
 - **본문 검색 자체의 시간**은 그대로입니다(색인의 본문 사본 전체를 훑음, 실제 색인 116MB 에서 0.2~0.3초). 뒤에서 돌려 입력만 안 끊기게 했습니다.
 - **폰과 PC 의 본문 검색 결과가 다를 수 있습니다**: 폰은 본문 사본을 30만 자에서 자르고 2MB 넘는 노트는 본문을 색인하지 않습니다. PC 는 제한이 없습니다.
 
@@ -179,6 +178,12 @@ v0.6.87 까지 조사만 하고 손대지 않았거나, 고쳤지만 실제 환�
 ```powershell
 py -3 -m pip install pyinstaller pillow pypdf tinytag
 py -3 tools/build_exe.py
+```
+
+릴리스는 `app/version.py` 의 버전을 올려 커밋한 뒤 실행합니다. `--publish` 없이는 전체 시험·빌드·실행 확인만 합니다.
+
+```powershell
+py -3 tools/release.py --publish --notes notes.md
 ```
 
 ```text

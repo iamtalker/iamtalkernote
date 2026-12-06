@@ -50,6 +50,8 @@ with open(os.path.join(vault, "업무", "새글.md"), "w", encoding="utf-8", new
     f.write("밖에서 만든 글\n")
 check("새로 고치기 전에는 앱이 아직 모른다", "개인" in a.nb_keys)
 
+a.root.focus_force()   # 창에 포커스가 없으면 만들어 낸 키 입력이 전달되지 않는다(다른 창이 앞에 있을 때 가끔 실패하던 원인)
+a.root.update()
 a.root.event_generate("<F5>")
 end = time.time() + 5   # 컴퓨터가 바쁠 때도 되도록 조건이 될 때까지 최대 5초 기다린다
 while time.time() < end and not ("개인" not in a.nb_keys and any(n["title"] == "새글" for n in a.all_notes)):

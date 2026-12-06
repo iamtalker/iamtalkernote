@@ -15,6 +15,8 @@ class SearchHarness(searchbox.SearchBoxMixin):
         self.notes = [{"title": "회의록"}, {"title": "아이디어"}]
         self.listf = tk.Frame(root)
         self.listf.pack(fill="both", expand=True)
+        self.ac_gap = tk.Frame(self.listf)   # 후보 목록이 들어가는 칸(앱의 목록 위 빈 칸)
+        self.ac_gap.pack(fill="x")
         self.search_entry = tk.Entry(root, textvariable=self.q)
         self.search_entry.pack(fill="x")
         self.ac_init()
