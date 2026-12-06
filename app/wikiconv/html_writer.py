@@ -83,7 +83,8 @@ class Writer:
             tag = "ol" if b[1] else "ul"
             items = "".join("<li>" + "".join(self.block(x) if x[0] != "p" else self.inline(x[1]) for x in item) + "</li>"
                             for item in b[2])
-            return f"<{tag}>{items}</{tag}>"
+            start = f' start="{b[3]}"' if tag == "ol" and len(b) > 3 else ""
+            return f"<{tag}{start}>{items}</{tag}>"
         if k == "code":
             return f'<pre><code class="language-{e(b[1] or "text")}">{e(b[2])}</code></pre>'
         if k == "pre":

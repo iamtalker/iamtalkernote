@@ -262,7 +262,7 @@ class Layout:
         return getattr(self, "_toc", [])
 
     def list(self, b, lvl, tags):
-        for n, item in enumerate(b[2], 1):
+        for n, item in enumerate(b[2], b[3] if len(b) > 3 else 1):
             mark = f"{n}. " if b[1] else "• "
             first = True
             box = None   # 체크 목록 항목 "- [ ] 글" / "- [x] 글": 표시는 ☐ ☑ 로 그리고, 누르면 원문의 칸을 바꾼다

@@ -166,6 +166,8 @@ def build_lists(items, para):
 
     def build(k, depth):
         lst = ["list", items[k][1], []]
+        if items[k][1] and len(items[k]) > 4 and items[k][4] != 1:
+            lst.append(items[k][4])   # 번호 목록이 1이 아닌 번호로 시작(사이에 문단이 끼어 목록이 나뉜 경우)
         while k < len(items) and items[k][0] >= depth:
             d, ordered, body = items[k][:3]
             if d > depth:
@@ -217,7 +219,7 @@ def tidy(doc):
             if k == "h":
                 b = ["h", b[1], trim(b[2])]
             elif k == "list":
-                b = ["list", b[1], [blocks(item) for item in b[2]]]
+                b = ["list", b[1], [blocks(item) for item in b[2]]] + b[3:]
             elif k == "quote":
                 b = ["quote", blocks(b[1])]
             elif k == "fold":

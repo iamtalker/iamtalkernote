@@ -211,7 +211,7 @@ class Writer:
 
     def list(self, b, indent):
         out = []
-        for n, item in enumerate(b[2], 1):
+        for n, item in enumerate(b[2], b[3] if len(b) > 3 else 1):
             mark = f"{n}. " if b[1] else "- "
             pad = indent + " " * len(mark)
             first = True
@@ -558,7 +558,8 @@ class Reader:
                     mm = re.match(r"^(\s*)([-*+]|\d+[.)])\s+(.*)$", lines[j])
                     if mm:
                         items.append([len(mm.group(1).expandtabs(4)), not mm.group(2)[0] in "-*+",
-                                      mm.group(3), len(mm.group(1)) + len(mm.group(2)) + 1])
+                                      mm.group(3), len(mm.group(1)) + len(mm.group(2)) + 1,
+                                      int(mm.group(2)[:-1]) if mm.group(2)[0].isdigit() else 1])
                         j += 1
                         continue
                     if lines[j].strip() and items and len(lines[j]) - len(lines[j].lstrip()) >= items[-1][3]:
