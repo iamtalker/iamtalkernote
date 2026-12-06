@@ -570,6 +570,12 @@ class NoteListMixin:
 
     def on_list_click(self, e):
         n = self.card_at(e)
+        self.drag = None
+        if n and not isinstance(n, docidx.Doc) and not n.get("trash") and not e.state & 0x5:
+            self.drag = {"note": n, "x": getattr(e, "x_root", 0), "y": getattr(e, "y_root", 0), "on": False}
+            if self.multi and n["path"] in self.multi:   # 여러 개를 고른 채 그 안을 누름: 끌 수도 있으니 놓을 때까지 선택을 유지한다
+                self.lst.focus_set()
+                return "break"
         if n and self.nb == CAL and self.feat["cal"] and not self.cur and self.planner_view is not None:
             m = pm.MONTH_RE.match(os.path.basename(n["path"]))
             if m:                                   # 달력·할일에는 마크다운·좌우 분할 보기가 없다: 달력만 그 달로 간다
@@ -590,6 +596,62 @@ class NoteListMixin:
         # 클릭하면 키보드(PageUp/PageDown)가 목록에 먹히게. 노트를 여는 동안 옮겨 간 포커스를 되찾는다.
         self.lst.focus_set()
         self.root.after_idle(self.lst.focus_set)
+        return "break"
+
+    def drop_target(self, e):
+        """끌고 있는 자리의 노트북 → (트리 줄, 노트북 경로). 놓을 수 없는 곳이면 (None, None)"""
+        tree = self.nbtree
+        if self.root.winfo_containing(e.x_root, e.y_root) != tree:
+            return None, None
+        row = tree.identify_row(e.y_root - tree.winfo_rooty())
+        if not row:
+            return None, None
+        key = self.nb_keys[int(row[2:])]
+        if key in (ALL, FAVS, QUICK, CAL, TRASH) or key.startswith("@"):
+            return None, None
+        return row, key
+
+    def drop_mark(self, row):
+        """놓으면 들어갈 노트북 줄을 표시한다(row=None 이면 지운다)"""
+        tree = self.nbtree
+        tree.tag_configure("drop", background=C["mark"])
+        for iid in tree.tag_has("drop"):
+            tree.item(iid, tags=[t for t in tree.item(iid, "tags") if t != "drop"])
+        if row:
+            tree.item(row, tags=list(tree.item(row, "tags") or ()) + ["drop"])
+
+    def on_list_drag(self, e):
+        d = getattr(self, "drag", None)
+        if d:
+            if not d["on"] and abs(e.x_root - d["x"]) + abs(e.y_root - d["y"]) < 8:   # 누르며 살짝 흔들린 것은 끌기가 아니다
+                return "break"
+            d["on"] = True
+            row = self.drop_target(e)[0]
+            self.drop_mark(row)
+            self.lst.config(cursor="hand2" if row else "fleur")
+        return "break"   # Text 의 기본 글자 선택은 늘 막는다
+
+    def on_list_drop(self, e):
+        d, self.drag = getattr(self, "drag", None), None
+        if not d:
+            return "break"
+        n = d["note"]
+        grouped = bool(self.multi) and n["path"] in self.multi
+        if not d["on"]:
+            if grouped:   # 고른 묶음 안을 끌지 않고 그냥 누른 것: 예전처럼 그 노트 하나를 연다
+                self.anchor = n["path"]
+                self.clear_multi()
+                self.open_note(n)
+            return "break"
+        key = self.drop_target(e)[1]
+        self.drop_mark(None)
+        self.lst.config(cursor="arrow")
+        if key is None:
+            return "break"
+        if grouped:
+            self.move_multi(key)
+        elif key != n["nb"]:
+            self.move_note(n, key)
         return "break"
 
     def on_list_double(self, e):

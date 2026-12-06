@@ -41,6 +41,8 @@ EN_MAIN = {
     "이름 바꾸기": "Rename",
     "저장된 검색의 이름:": "Name of the saved search:",
     "노트북 이름": "Notebook name",
+    "노트북 이름 바꾸기…": "Rename notebook…", "노트북 이름 바꾸기": "Rename notebook", "노트북 이름을 바꾸지 못했습니다.\n{0}": "Could not rename the notebook.\n{0}",
+    "같은 이름의 폴더가 이미 있습니다.": "A folder with that name already exists.",
     ", 리소스 폴더(그림)": ", resource folder (images)",
     ", 노트 버전 기록이 모두 함께 갑니다.\n": ", and note version history all go with it.\n",
     "(리소스 폴더는 저장 폴더 밖에 있어서 그대로 남습니다.)\n": "(The resource folder is outside the notes folder, so it stays where it is.)\n",

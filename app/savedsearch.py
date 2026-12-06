@@ -411,6 +411,8 @@ class SavedSearchMixin:
             m.add_command(label=tr("새 노트북 만들기"), command=self.add_notebook)
         else:            # 저장 폴더(최상위)도 노트북처럼 상위가 될 수 있다
             m.add_command(label=tr("하위 노트북 만들기"), command=lambda: self.add_notebook(parent=key, show_parent=True))
+        if key not in (ALL, "", OUTL):   # 저장 폴더 자체와 아웃라이너 폴더(앱이 이 이름으로 찾는다)는 이름을 바꾸지 않는다
+            m.add_command(label=tr("노트북 이름 바꾸기…"), command=lambda: self.rename_notebook(key))
         if key != ALL:
             m.add_command(label=tr("탐색기에서 폴더 열기"), command=lambda: self.open_folder_in_explorer(key))
             m.add_command(label=tr("저장 폴더 전체 삭제(휴지통)") if key == "" else tr("노트북 삭제(휴지통)"), command=self.delete_notebook)
@@ -434,6 +436,39 @@ class SavedSearchMixin:
         self.close_note()
         self.nb = folder
         self.reload_notes()
+
+    def rename_notebook(self, key):
+        old_name = key.rsplit("/", 1)[-1]
+        name = simpledialog.askstring(tr("노트북 이름 바꾸기"), tr("노트북 이름"), initialvalue=old_name, parent=self.root)
+        if not name or not name.strip() or name.strip() == old_name:
+            return
+        self.flush()
+        inside = lambda k: k == key or k.startswith(key + "/")  # noqa: E731
+        reopen = None
+        if self.cur and not isinstance(self.cur, docidx.Doc) and inside(self.cur.get("nb", "")):
+            reopen = self.cur["path"]
+        self.close_note()
+        self.clear_multi()
+        try:
+            new = self.store.rename_notebook(key, name)
+        except OSError as ex:
+            return messagebox.showerror(APP, tr('노트북 이름을 바꾸지 못했습니다.\n{0}').format(ex), parent=self.root)
+        moved = lambda k: new + k[len(key):] if inside(k) else k  # noqa: E731
+        try:   # 즐겨찾기·폴더 태그·메모는 경로로 기억하므로 새 경로로 옮긴다(목록을 다시 읽기 전에: 없는 폴더의 기록은 지워진다)
+            for rel in self.fav.all():
+                if rel.startswith(key + "/"):
+                    self.fav.move(rel, moved(rel))
+            self.docs.move_folder_meta(key, new)
+        except Exception as ex:  # noqa: BLE001
+            messagebox.showwarning(APP, str(ex), parent=self.root)
+        self.nb_open = {moved(k): v for k, v in self.nb_open.items()}
+        self.nb = moved(self.nb)
+        self.reload_notes()
+        if reopen:
+            path = os.path.join(self.store.nb_dir(new), os.path.relpath(reopen, self.store.nb_dir(key)))
+            n = next((x for x in self.notes if x["path"] == path), None)
+            if n:
+                self.open_note(n)
 
     def delete_notebook(self):
         key = self.nb_menu_target

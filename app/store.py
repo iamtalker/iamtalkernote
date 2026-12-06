@@ -512,6 +512,28 @@ class Store:
     def delete_notebook(self, nb):
         self.to_trash(self.nb_dir(nb))
 
+    def rename_notebook(self, nb, new_name):
+        """노트북(폴더) 이름을 바꾼다(위치는 그대로) → 새 상대 경로. 같은 이름의 폴더·파일이 있으면 합치지 않고 FileExistsError.
+        안의 노트는 경로가 바뀌므로 버전 기록을 함께 옮긴다. 깊이는 그대로라 그림 링크는 고칠 것이 없다."""
+        new_name = (new_name or "").strip()
+        if not nb or not new_name:
+            return nb
+        parent, _, _ = nb.rpartition("/")
+        folder = folder_name(new_name)
+        rel = f"{parent}/{folder}" if parent else folder
+        if rel == nb:
+            return nb
+        old, new = self.nb_dir(nb), self.nb_dir(rel)
+        if os.path.normcase(old) != os.path.normcase(new) and os.path.exists(new):   # 대소문자만 바꾸는 것은 같은 폴더로 보인다
+            raise FileExistsError(tr("같은 이름의 폴더가 이미 있습니다."))
+        notes = [os.path.relpath(os.path.join(d, f), old) for d, _, files in os.walk(old) for f in files if f.lower().endswith(".md")]
+        self.before_change(old)
+        os.rename(old, new)
+        for r in notes:
+            self.move_history(os.path.join(old, r), os.path.join(new, r))
+        self.journal("rename", old, to=new)
+        return rel
+
     # ---- 전체 변경 이력(저널): <볼트>/.history/journal.jsonl 에 한 줄씩. 노트별 버전과 달리 모든 노트의 변경을 시간순으로 본다.
     @property
     def journal_path(self):

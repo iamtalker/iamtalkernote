@@ -472,8 +472,10 @@ class App(EmbeddedMixin, DialogsMixin, SearchBoxMixin, TagEditMixin, WikiUIMixin
         L.config(selectbackground=C["bg"], selectforeground=C["text"], inactiveselectbackground=C["bg"])
         L.bind("<<Selection>>", lambda e: L.tag_remove("sel", "1.0", "end"))
         # 끌기·더블/트리플 클릭으로 글자가 여러 카드에 걸쳐 선택되는 Text 기본 동작을 막는다(여러 개 선택은 Shift/Ctrl+클릭만)
-        for seq in ("<B1-Motion>", "<Triple-Button-1>", "<Shift-B1-Motion>", "<Control-B1-Motion>"):
+        for seq in ("<Triple-Button-1>", "<Shift-B1-Motion>", "<Control-B1-Motion>"):
             L.bind(seq, lambda e: "break")
+        L.bind("<B1-Motion>", self.on_list_drag)             # 노트 카드를 왼쪽 노트북으로 끌어 옮긴다
+        L.bind("<ButtonRelease-1>", self.on_list_drop)
         L.bind("<Double-Button-1>", self.on_list_double)
         L.bind("<Escape>", lambda e: self.clear_multi())
         L.bind("<Delete>", lambda e: self.trash_multi() if self.multi else None)

@@ -456,6 +456,18 @@ class DocIndex:
         finally:
             conn.close()
 
+    def move_folder_meta(self, old, new):
+        """노트북 이름을 바꾸면 그 폴더와 하위 폴더에 붙인 태그·메모를 새 경로로 옮긴다"""
+        conn = self._db()
+        try:
+            for table in ("ftag", "fmemo"):
+                for (k,) in conn.execute(f"SELECT key FROM {table}").fetchall():
+                    if k == old or k.startswith(old + "/"):
+                        conn.execute(f"UPDATE OR REPLACE {table} SET key=? WHERE key=?", (new + k[len(old):], k))
+            conn.commit()
+        finally:
+            conn.close()
+
     def drop_folder_meta(self, keys):
         """없어진 폴더의 태그·메모 기록을 지운다"""
         conn = self._db()
