@@ -21,3 +21,6 @@ android/.gradle/
 android/local.properties
 android/**/build/
 *.apk
+
+# 바로가기 파일
+*.lnk
